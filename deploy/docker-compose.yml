@@ -27,6 +27,13 @@ services:
     depends_on:
       db:
         condition: service_healthy
+  portal:
+    build:
+      context: ..
+      dockerfile: deploy/portal.Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8191:80"
 volumes:
   pgdata:
   media:
