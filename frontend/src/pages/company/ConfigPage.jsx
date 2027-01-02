@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Button from '../../components/ui/Button'
 import { EditableField } from '../../components/ui/Input'
-import Modal from '../../components/ui/Modal'
+import Modal, { FormModal } from '../../components/ui/Modal'
 import Spinner from '../../components/ui/Spinner'
 import Tabs from '../../components/ui/Tabs'
 import { useToast } from '../../components/ui/Toast'
@@ -51,6 +51,7 @@ export default function ConfigPage() {
   const [preview, setPreview] = useState(null)
   const [emailTab, setEmailTab] = useState('types')
   const [geo, setGeo] = useState('regions')
+  const [draft, setDraft] = useState(null) // unsaved changes of the registration form
   const write = can('Config', 2)
   const loadImages = () => get('company-images/').then((r) => setImages(r.results))
   useEffect(() => { get('settings/').then(setS); get('languages/').then((r) => setLanguages(r.results)); loadImages() }, [])
@@ -74,7 +75,8 @@ export default function ConfigPage() {
       {tab === 'payments' && <Crud id="payment-methods" title="Payment Methods" url="document-types/" params={{ form_type: 'payment' }} addLabel="Add New" toggle reorder onChange={reloadLookups} columns={[['id', 'ID'], ['name', 'Name'], ['form_type', 'Type'], ['sub_type', 'Sub-Type'], ['ordering', 'Ordering'], STATUS, ['used_as', 'Used For']]} initial={{ used_as: 'Deposit', test_mode: false, notify_ops_by_email: false, ordering: 1, required_fields: [] }}
         fields={[{ name: 'name', label: 'Payment Name', required: true }, { name: 'sub_type', label: 'Payment Sub Type', required: true }, { name: 'ordering', label: 'Payment Order', type: 'number', min: 0, required: true }, { name: 'used_as', label: 'User For', type: 'select', options: asOptions(['Deposit', 'Withdrawal', 'Both']), required: true }, { name: 'test_mode', label: 'For Test', type: 'bool' }, { name: 'notify_ops_by_email', label: 'Notify Ops By Email', type: 'bool' }, { name: 'required_fields', label: 'Required Fields', type: 'multi', placeholder: 'None', options: asOptions(['iban', 'holder_name', 'bank_name', 'bank_address', 'swift', 'account_number', 'wallet_address', 'network_name', 'tx_id', 'transfer_copy']) }]} />}
       {tab === 'access' && <Crud id="blacklisted-ips" title="Blacklisted IPs" url="blacklisted-ips/" addLabel="Add New" columns={[['ip', 'IP'], ['created_at', 'Creation Date'], ['last_portal_attempt', 'Last Portal Attempt Date'], ['last_crm_attempt', 'Last CRM Attempt Date'], ['side', 'Blacklist Side']]} initial={{ side: 'both' }} fields={[{ name: 'ip', label: 'IP', required: true }, { name: 'side', label: 'Blacklist Side', type: 'select', options: asOptions(['portal', 'crm', 'both']), required: true }]} />}
-      {tab === 'portal' && <div className="card"><h4>Registration Form</h4>{s.registration_form.map((f, i) => { const change = (k) => (v) => save('registration_form')(s.registration_form.map((x, n) => (n === i ? { ...x, [k]: v } : x))); return <div className="row-field" key={f.name}><span className="lbl">{f.name.replaceAll('_', ' ')}</span><div className="val"><label><input type="checkbox" disabled={!write} checked={f.enabled} onChange={(e) => change('enabled')(e.target.checked)} /> Enabled</label><label><input type="checkbox" disabled={!write} checked={f.required} onChange={(e) => change('required')(e.target.checked)} /> Required</label></div></div> })}</div>}
+      {tab === 'portal' && <div className="card"><h4>Registration Form</h4>{(draft ?? s.registration_form).map((f, i) => { const change = (k) => (v) => setDraft((draft ?? s.registration_form).map((x, n) => (n === i ? { ...x, [k]: v } : x))); return <div className="row-field" key={f.name}><span className="lbl">{f.name.replaceAll('_', ' ')}</span><div className="val"><label><input type="checkbox" disabled={!write} checked={f.enabled} onChange={(e) => change('enabled')(e.target.checked)} /> Enabled</label><label><input type="checkbox" disabled={!write} checked={f.required} onChange={(e) => change('required')(e.target.checked)} /> Required</label></div></div> })}
+        {write && <div className="mt-3 flex justify-end gap-2"><Button kind="amber" disabled={!draft} onClick={() => setDraft(null)}>RESET</Button><Button disabled={!draft} onClick={async () => { if (await save('registration_form')(draft)) setDraft(null) }}>UPDATE</Button></div>}</div>}
       {tab === 'emails' && <><Tabs tabs={[['types', 'Email Templates'], ['defaults', 'Email Defaults'], ['config', 'Email Config']]} value={emailTab} onChange={setEmailTab} />
         {emailTab === 'types' && <Crud id="email-types" title="Email Types" url="email-types/" addLabel="Add New Type" toggle duplicate onChange={reloadLookups} columns={[['id', 'ID'], ['name', 'Type'], STATUS, ['trigger', 'Trigger']]} initial={{ trigger: 'Manual - Sales' }} fields={[{ name: 'name', label: 'Type', required: true }, { name: 'trigger', label: 'Trigger', type: 'select', options: asOptions(['Auto', 'Manual - Sales']), required: true }, { name: 'language', label: 'Language', type: 'select', options: lists.languages }, { name: 'subject', label: 'Subject' }, { name: 'body', label: 'Body', type: 'textarea', help: 'You can use {first_name}, {last_name}, {full_name} and {email}.' }]} />}
         {emailTab === 'defaults' && <Crud id="email-defaults" title="Email Defaults" url="email-defaults/" addLabel="Add Default" columns={[['id', 'Id'], ['name', 'Defaults'], ['description', 'Description']]} fields={[{ name: 'name', label: 'Name', required: true }, { name: 'value', label: 'Value', type: 'textarea' }, { name: 'description', label: 'Description' }]} />}
@@ -93,5 +95,21 @@ export default function ConfigPage() {
 function MarkupTable({ groups, platforms }) {
   const [symbols, setSymbols] = useState([])
   useEffect(() => { get('symbols/', { limit: 2000 }).then((r) => setSymbols(r.results.map((s) => ({ id: s.id, name: `${platforms.find((p) => p.id === s.platform)?.name}: ${s.name}` })))).catch(() => {}) }, [platforms])
-  return <Crud id="symbol-markups" title="Symbols" url="symbol-markups/" feature="Symbols Markup" addLabel="Add Markup" columns={[['platform_name', 'Platform'], ['symbol_name', 'Symbol'], ['group_name', 'Group'], ['markup_value', 'Markup Value'], ['pip_cost', 'Pip cost'], ['edited_by_name', 'Last Edit By']]} initial={{ markup_value: 0, pip_cost: 0 }} fields={[{ name: 'symbol', label: 'Symbol', type: 'select', options: symbols, required: true }, { name: 'group', label: 'Group', type: 'select', options: groups.map((g) => ({ id: g.id, name: `${platforms.find((p) => p.id === g.platform_id)?.name}: ${g.name}` })), required: true }, { name: 'markup_value', label: 'Markup Value', type: 'number', required: true }, { name: 'pip_cost', label: 'Pip cost', type: 'number', required: true }]} />
+  const { ok } = useToast()
+  const [bulk, setBulk] = useState(null)
+  const groupOptions = groups.map((g) => ({ id: g.id, name: `${platforms.find((p) => p.id === g.platform_id)?.name}: ${g.name}` }))
+  const extra = (done) => <>
+    <Button onClick={() => setBulk({ byGroup: false, done })}>UPDATE ALL</Button>
+    <Button onClick={() => setBulk({ byGroup: true, done })}>UPDATE ALL BY GROUP</Button>
+  </>
+  const update = (d) => post('symbol-markups/bulk/', {
+    markup_value: d.markup_value, ...(d.pip_cost !== '' && d.pip_cost != null && { pip_cost: d.pip_cost }), ...(bulk.byGroup ? { group: d.group } : { all: true }),
+  }).then((r) => { ok(`${r.updated} rows updated`); bulk.done() })
+  return <>
+    {bulk && <FormModal title={bulk.byGroup ? 'Update all by group' : 'Update all'} submit="UPDATE" onClose={() => setBulk(null)} onSubmit={update} fields={[
+      ...(bulk.byGroup ? [{ name: 'group', label: 'Group', type: 'select', options: groupOptions, required: true }] : []),
+      { name: 'markup_value', label: 'Markup Value', type: 'number', required: true, help: bulk.byGroup ? 'Replaces the value on every row of this group.' : 'Replaces the value on every row of the table.' },
+      { name: 'pip_cost', label: 'Pip cost', type: 'number', help: 'Leave empty to keep the current pip costs.' }]} />}
+    <Crud extra={extra} id="symbol-markups" title="Symbols" url="symbol-markups/" feature="Symbols Markup" addLabel="Add Markup" columns={[['platform_name', 'Platform'], ['symbol_name', 'Symbol'], ['group_name', 'Group'], ['markup_value', 'Markup Value'], ['pip_cost', 'Pip cost'], ['edited_by_name', 'Last Edit By']]} initial={{ markup_value: 0, pip_cost: 0 }} fields={[{ name: 'symbol', label: 'Symbol', type: 'select', options: symbols, required: true }, { name: 'group', label: 'Group', type: 'select', options: groupOptions, required: true }, { name: 'markup_value', label: 'Markup Value', type: 'number', required: true }, { name: 'pip_cost', label: 'Pip cost', type: 'number', required: true }]} />
+  </>
 }

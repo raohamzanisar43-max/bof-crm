@@ -19,7 +19,7 @@ The old CRM was compared page by page again and the new UI adjusted: logo, heade
 Third pass (tabs and dialogs) applied, then the remaining pages were re-read, the advanced FILTER dialog was rebuilt, and the Clients Center tabs, Branding presets, New Client, Custom Reports and invoice attachments were aligned. Invoice attachments are uploaded in Django admin. Still different:
 - Trading Accounts client tab has no All Accounts / Config sub-tabs (old Config: "Platform Configuration", "Accounts Types Configuration"; its fields were not visible)
 - Payment Methods tab: Expiration Date is blank (payment methods have no expiry); bank detail columns are hidden by default
-- Config: no UPDATE ALL / UPDATE ALL BY GROUP on Markup; Portal registration form saves on change instead of RESET / UPDATE
+- Config: Markup UPDATE ALL / UPDATE ALL BY GROUP replace the values on existing rows, and Portal RESET discards unsaved changes. Both meanings are assumed; confirm against the old CRM
 - New Client "Clients" table fills after OPEN on a list
 - Invoices rows have no PAY button (needs a payment provider)
 - Live P/L "Yesterday Equity" comes from daily snapshots (`manage.py snapshot_equity`, run hourly by the deploy scheduler); days are UTC and "-" means no snapshot yet

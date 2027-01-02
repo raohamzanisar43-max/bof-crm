@@ -18,6 +18,7 @@ from .models import (
     TradingAccount,
 )
 from .serializers import (
+    BulkMarkupSerializer,
     AccountGroupSerializer, AccountTypeRuleSerializer, AccountTypeSerializer, ExposureCoverSerializer, GroupRequestSerializer,
     PlatformLogSerializer, PlatformSerializer, SymbolMarkupSerializer, SymbolSerializer, TradeSerializer, TradingAccountSerializer,
 )
@@ -133,12 +134,19 @@ class SymbolMarkupViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["post"])
     def bulk(self, request):
-        """{"ids": [...], "markup_value": 1.5}"""
-        try:
-            value = Decimal(str(request.data.get("markup_value")))
-        except InvalidOperation:
-            raise ValidationError({"markup_value": "Enter a number."})
-        return Response({"updated": SymbolMarkup.objects.filter(pk__in=request.data.get("ids", [])).update(markup_value=value, edited_by=request.user)})
+        """{"markup_value": 1.5, "pip_cost": 2} plus one target: {"all": true}, {"group": 3} or {"ids": [...]}. pip_cost is optional."""
+        data = BulkMarkupSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        values = dict(data.validated_data)
+        rows = SymbolMarkup.objects.all()
+        if not values.pop("all", False):
+            group, ids = values.pop("group", None), values.pop("ids", None)
+            if group is None and ids is None:
+                raise ValidationError("Choose which rows to update.")
+            rows = rows.filter(group=group) if group is not None else rows.filter(pk__in=ids)
+        values.pop("group", None)
+        values.pop("ids", None)
+        return Response({"updated": rows.update(edited_by=request.user, **values)})
 
 
 class TradingAccountViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.UpdateModelMixin, viewsets.GenericViewSet):

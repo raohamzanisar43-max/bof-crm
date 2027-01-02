@@ -87,6 +87,14 @@ class SymbolMarkupSerializer(serializers.ModelSerializer):
         fields = ["id", "symbol", "group", "platform_name", "symbol_name", "group_name", "markup_value", "pip_cost", "edited_by_name"]
 
 
+class BulkMarkupSerializer(serializers.Serializer):
+    markup_value = serializers.DecimalField(max_digits=12, decimal_places=5)
+    pip_cost = serializers.DecimalField(max_digits=12, decimal_places=5, required=False)
+    all = serializers.BooleanField(required=False)
+    group = serializers.IntegerField(required=False)
+    ids = serializers.ListField(child=serializers.IntegerField(), required=False)
+
+
 class TradingAccountSerializer(serializers.ModelSerializer):
     client_name = serializers.CharField(source="client.name", default="", read_only=True)
     platform_name = serializers.CharField(source="platform.name", read_only=True)
