@@ -340,6 +340,7 @@ def set_portal_password(client, user, password=None):
         raise ValidationError({"password": "Use at least 8 characters."})
     client.portal_password, client.portal_access = make_password(password), True
     client.save(update_fields=["portal_password", "portal_access"])
+    client.portal_sessions.update(revoked=True)  # signs the client out everywhere
     send_email(client, user, "Your portal password", f"Hello {client.first_name},\n\nYour new password is: {password}\n")
     log(client, user, "Portal password reset" if generated else "Portal password changed")
 

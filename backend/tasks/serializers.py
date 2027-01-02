@@ -39,6 +39,7 @@ class TaskSerializer(serializers.ModelSerializer):
     # document
     doc_type = serializers.CharField(source="document.type.name", default="", read_only=True)
     doc_file = serializers.FileField(source="document.file", default=None, read_only=True)
+    doc_back_file = serializers.FileField(source="document.back_file", default=None, read_only=True)
     expiry_date = serializers.DateField(source="document.expiry_date", default=None, read_only=True)
     country_of_issue = serializers.CharField(source="document.country_of_issue.name", default="", read_only=True)
     doc_country = serializers.CharField(source="document.country.name", default="", read_only=True)
@@ -68,7 +69,7 @@ class TaskSerializer(serializers.ModelSerializer):
             "account_login", "account_group", "account_leverage", "account_currency", "platform", "platform_name", "initiated_on",
             "payload", "assigned_to", "assigned_to_name", "created_by_name", "created_at", "processed_by_name", "processed_at", "reason",
             "silent", "confirmation_image", "duration", "is_open", "amount", "amount_processed", "currency", "commission", "method",
-            "from_account", "to_account", "from_server", "to_server", "payment_detail", "transaction_id", "doc_type", "doc_file",
+            "from_account", "to_account", "from_server", "to_server", "payment_detail", "transaction_id", "doc_type", "doc_file", "doc_back_file",
             "expiry_date", "country_of_issue", "doc_country", "doc_city", "document_number", "doc_address", "last_4_digits",
             "document_title", "iban", "holder_name", "bank_name", "bank_address", "swift", "account_number", "method_title",
             "wallet_address", "wallet_holder", "network_name", "new_value",

@@ -2,6 +2,7 @@
 
 - `backend/`: Django 5.2, DRF, JWT. One app per domain, business logic in `services.py`, every route in `api/urls.py`.
 - `frontend/`: React 19, Vite, Tailwind 3.
+- `portal/`: the client portal, a separate React app on port 3000. See `portal/README.md`.
 - `PARITY.md`: what matches the old CRM, what differs and what is still open. Read it before going live.
 
 ## Run both halves

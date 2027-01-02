@@ -11,7 +11,7 @@ The old CRM was read screen by screen with an operations login: page structure, 
 | UI against API | every URL, permission and column of 74 tables exists in the serializers |
 | UI in a real browser with mock data | 40 pages, tabs and dialogs opened, no crash |
 | Backend | static check of all models, serializers, filters and imports; the calculation tests for rebates, performance fees and 2FA pass |
-| Backend with a database | migrations applied and 52 tests pass on SQLite; **PostgreSQL not run yet** |
+| Backend with a database | migrations applied and 52 tests pass on SQLite; 79 tests, including the client portal, pass on PostgreSQL 16. Simultaneous withdrawals and approvals were tried there: the money moved once |
 
 ## Second visual pass
 
@@ -46,7 +46,10 @@ Third pass (tabs and dialogs) applied, then the remaining pages were re-read, th
 - MT4/MT5 connection, live prices, trade sync, closing orders from the CRM
 - Payment gateways (Stripe, AO Pay, PayRetailers, CoinKade, Bof Pay) and paying invoices online
 - Sumsub / Shufti checks, Ringover / Maqsam calls
-- The client portal itself. Its settings (registration form, ReCAPTCHA, password rules, colours) are stored for it
+
+**Config settings that are stored but change nothing yet**
+- CRM login ReCAPTCHA (employees have 2FA and attempt limits), chat script and chat group, booking options and A/B markup switches, rebate issues email, PAMM split email, symbol suffix
+- Branding: only the CTA colour and the default theme are applied, and only in the client portal
 
 **Rules that could not be seen**
 - Quarterly Bonus and Bonus Last Month, Omnibus Wallet A/B, automatic payout of bonus rules, IB P/L sharing calculation, rebates linked to single accounts

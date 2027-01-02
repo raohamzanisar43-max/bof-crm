@@ -8,8 +8,10 @@ import { get, patch, post } from '../../../utils/api'
 import { useAuth } from '../../../utils/AuthContext'
 import { asOptions } from '../../../utils/constants'
 
+const YN = ['YES', 'NO']
+// The same keys as backend/portal/questionnaire.py
 const SECTIONS = [
-  ['personal', 'Personal Information', [['date_of_birth', 'Date of birth', 'date'], ['nationality', 'Nationality'], ['address', 'Address'], ['employment_status', 'Employment status', ['Employed', 'Self-employed', 'Retired', 'Student', 'Unemployed']], ['occupation', 'Occupation']]],
+  ['personal', 'Personal Information', [['first_name', 'First name'], ['middle_name', 'Middle name'], ['last_name', 'Last name'], ['joint_first_name', 'Joint first name'], ['joint_last_name', 'Joint last name'], ['phone', 'Primary phone number'], ['second_phone', 'Second phone number'], ['referral', 'Referral'], ['city', 'City'], ['country', 'Country'], ['state', 'State/Province'], ['zipcode', 'Postal/Zip code'], ['education', 'Level of education'], ['us_citizen', 'U.S. citizen or green card', YN], ['us_birthplace', 'U.S. birthplace', YN], ['us_address', 'U.S. address', YN], ['us_instructions', 'U.S. standing instructions', YN], ['us_care_of', 'U.S. in care of address', YN], ['us_attorney', 'U.S. power of attorney', YN], ['date_of_birth', 'Date of birth', 'date'], ['nationality', 'Nationality'], ['address', 'Address'], ['employment_status', 'Employment status', ['Employed', 'Self-employed', 'Retired', 'Student', 'Unemployed']], ['occupation', 'Occupation']]],
   ['funding', 'Funding Information', [['annual_income', 'Annual income'], ['net_worth', 'Net worth'], ['source_of_funds', 'Source of funds', ['Salary', 'Savings', 'Business', 'Investments', 'Inheritance', 'Other']], ['expected_deposit', 'Expected deposit']]],
   ['experience', 'Trading Experience', [['years', 'Years of experience', ['None', 'Less than 1', '1 - 3', 'More than 3']], ['products', 'Products traded'], ['frequency', 'Trading frequency', ['Daily', 'Weekly', 'Monthly', 'Never']], ['risk', 'Understands the risk of leveraged products', ['Yes', 'No']]]],
 ]
