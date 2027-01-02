@@ -9,7 +9,7 @@ MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 FRONTEND_DIR = BASE_DIR.parent / "frontend" / "dist"
 WHITENOISE_ROOT = FRONTEND_DIR
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "default": {"BACKEND": "config.media.SignedMediaStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
 # Render sets this to the public hostname of the service.

@@ -20,6 +20,8 @@ services:
     env_file: ../.env
     environment:
       DATABASE_URL: postgres://crm:${POSTGRES_PASSWORD}@db:5432/crm
+      # Both host nginx files overwrite this header, and port 8190 is only open on this machine
+      CLIENT_IP_HEADER: X-Real-IP
     ports:
       - "127.0.0.1:8190:10000"
     volumes:
