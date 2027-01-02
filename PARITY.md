@@ -22,7 +22,7 @@ Third pass (tabs and dialogs) applied, then the remaining pages were re-read, th
 - Config: no UPDATE ALL / UPDATE ALL BY GROUP on Markup; Portal registration form saves on change instead of RESET / UPDATE
 - New Client "Clients" table fills after OPEN on a list
 - Invoices rows have no PAY button (needs a payment provider)
-- Live P/L "Yesterday Equity" shows "-": daily equity is not stored
+- Live P/L "Yesterday Equity" comes from daily snapshots (`manage.py snapshot_equity`, run hourly by the deploy scheduler); days are UTC and "-" means no snapshot yet
 - Campaign types IB P/L Sharing, Basic Rebates and Bonuses are hidden in the UI (the API remains)
 
 ## Rules that were inferred. Confirm each one against the old CRM

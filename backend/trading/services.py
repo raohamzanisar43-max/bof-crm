@@ -12,7 +12,7 @@ from rest_framework.exceptions import ValidationError
 
 from clients.services import log, refresh_state, send_email
 
-from .models import AccountType, Platform, PlatformLog, Trade, TradingAccount
+from .models import AccountType, EquitySnapshot, Platform, PlatformLog, Trade, TradingAccount
 
 ZERO = Decimal("0")
 
@@ -260,10 +260,26 @@ def exposure(params):
     }
 
 
+def snapshot_equity():
+    """Stores today's figures of every account. Running it again on the same day replaces them."""
+    today = timezone.localdate()
+    rows = [
+        EquitySnapshot(account=a, date=today, balance=a.balance, credit=a.credit, floating_pl=a.floating_pl, equity=a.equity)
+        for a in TradingAccount.objects.all().iterator()
+    ]
+    EquitySnapshot.objects.bulk_create(
+        rows, batch_size=500, update_conflicts=True, unique_fields=["account", "date"],
+        update_fields=["balance", "credit", "floating_pl", "equity"])
+    return len(rows)
+
+
 def live_pl(params):
-    return list(_scope(params).filter(close_time=None).values(
-        login=F("account__login"), group=F("account__group__name"), client_name=F("account__client__first_name"), currency=F("account__currency"),
+    rows = list(_scope(params).filter(close_time=None).values(
+        "account_id", login=F("account__login"), group=F("account__group__name"), client_name=F("account__client__first_name"), currency=F("account__currency"),
     ).annotate(lots=Sum("lots"), profit=Sum("profit"), trades=Count("id")).order_by("profit"))
+    yesterday = dict(EquitySnapshot.objects.filter(
+        date=timezone.localdate() - timedelta(days=1), account_id__in=[r["account_id"] for r in rows]).values_list("account_id", "equity"))
+    return [{**r, "yesterday_equity": yesterday.get(r["account_id"])} for r in rows]
 
 
 def eod(params, monthly=False):

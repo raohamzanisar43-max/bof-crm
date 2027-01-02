@@ -29,6 +29,16 @@ services:
     depends_on:
       db:
         condition: service_healthy
+  # Stores each account's equity for the day; the last run before midnight (UTC) is kept
+  scheduler:
+    build: ..
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      DATABASE_URL: postgres://crm:${POSTGRES_PASSWORD}@db:5432/crm
+    command: sh -c "while true; do sleep 300; python manage.py snapshot_equity; sleep 3300; done"
+    depends_on:
+      - web
   portal:
     build:
       context: ..

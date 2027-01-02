@@ -251,3 +251,18 @@ class PlatformLog(models.Model):
 
     class Meta:
         ordering = ["-id"]
+
+
+class EquitySnapshot(models.Model):
+    """One row per account and day: the last figures taken that day, so "yesterday" can be compared with now."""
+
+    account = models.ForeignKey(TradingAccount, on_delete=models.CASCADE, related_name="snapshots")
+    date = models.DateField()
+    balance = money()
+    credit = money()
+    floating_pl = money()
+    equity = money()
+
+    class Meta:
+        ordering = ["-date"]
+        constraints = [models.UniqueConstraint(fields=["account", "date"], name="uniq_snapshot_account_date")]
