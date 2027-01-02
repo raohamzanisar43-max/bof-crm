@@ -22,6 +22,7 @@ Django admin > Client portal > Deposit instructions: add your bank details or wa
 
 | Key | Use |
 | --- | --- |
+| `PORTAL_REGISTRATION_OPEN` | `True` by default. `False` closes sign-up |
 | `PORTAL_TRADING_URL` | "Open Platform" button. Hidden when empty |
 | `PORTAL_CONTACT_EMAIL` | Contact Us page |
 | `PORTAL_WITHDRAWAL_REQUIRES_VERIFICATION` | `True` by default |

@@ -119,6 +119,7 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="crm@example.com")
 TRADING_GATEWAY = env("TRADING_GATEWAY", default="trading.services.UnconfiguredGateway")
 CLIENT_PORTAL_URL = env("CLIENT_PORTAL_URL", default="")
 # Client portal
+PORTAL_REGISTRATION_OPEN = env.bool("PORTAL_REGISTRATION_OPEN", default=True)  # False = nobody can sign up
 PORTAL_TRADING_URL = env("PORTAL_TRADING_URL", default="")  # "Open Platform" button, hidden when empty
 PORTAL_CONTACT_EMAIL = env("PORTAL_CONTACT_EMAIL", default="")
 PORTAL_WITHDRAWAL_REQUIRES_VERIFICATION = env.bool("PORTAL_WITHDRAWAL_REQUIRES_VERIFICATION", default=True)

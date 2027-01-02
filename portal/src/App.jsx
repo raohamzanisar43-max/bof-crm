@@ -35,12 +35,12 @@ function SignedOut() {
 }
 
 export default function App() {
-  const { state, start, t } = useSession()
+  const { state, start, t, config } = useSession()
   if (state === 'loading') return <Spinner />
   if (state === 'offline') return <Empty><p role="alert">{t('The server cannot be reached.')}</p><Button onClick={start}>{t('Try again')}</Button></Empty>
   return (
     <Routes>
-      <Route element={<SignedOut />}><Route path="/login" element={<LoginPage />} /><Route path="/register" element={<RegisterPage />} /><Route path="/forgot-password" element={<ForgotPage />} /></Route>
+      <Route element={<SignedOut />}><Route path="/login" element={<LoginPage />} /><Route path="/register" element={config.registration_open ? <RegisterPage /> : <Navigate to="/login" replace />} /><Route path="/forgot-password" element={<ForgotPage />} /></Route>
       <Route path="/reset-password" element={<ResetPage />} /><Route path="/crm-view" element={<CrmViewPage />} />
       <Route element={<SignedIn />}>{PAGES.map(([path, Page]) => <Route key={path} path={path} element={<Suspense fallback={<Spinner />}><Page /></Suspense>} />)}<Route path="*" element={<Navigate to="/" replace />} /></Route>
     </Routes>

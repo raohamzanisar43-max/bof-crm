@@ -148,9 +148,15 @@ def registration_form():
     return [f for f in get_setting("registration_form") if f.get("enabled")]
 
 
+def _check_open():
+    if not settings.PORTAL_REGISTRATION_OPEN:
+        raise ValidationError("Registration is closed. Contact us to open an account.")
+
+
 def send_code(request, email, captcha=""):
     """First step of the registration when "Verification Before Registration" is active."""
     _check_ip(request)
+    _check_open()
     if not security.email_code_on():
         raise ValidationError("No code is needed.")
     _limit(request, "Email code", 10, 3600)
@@ -165,6 +171,7 @@ def send_code(request, email, captcha=""):
 
 def register(request, data):
     _check_ip(request)
+    _check_open()
     _limit(request, "Registration", 5, 3600)
     clean, errors = {"email": data["email"].strip().lower()}, {}
     for field in registration_form():

@@ -39,7 +39,7 @@ export function LoginPage() {
       {captcha && config.captcha_key && <Captcha turn={turn} {...form.bind('captcha')} />}
       <Link className="link" to="/forgot-password">{t('Forgot password?')}</Link>
       <Button type="submit" busy={form.busy}>{t('Sign in')}</Button>
-      <p className="muted">{t('No account yet?')} <Link className="link" to="/register">{t('Create an account')}</Link></p>
+      {config.registration_open && <p className="muted">{t('No account yet?')} <Link className="link" to="/register">{t('Create an account')}</Link></p>}
     </AuthPage>
   )
 }

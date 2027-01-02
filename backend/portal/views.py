@@ -70,6 +70,7 @@ class ConfigView(PublicView):
             "countries": list(Country.objects.filter(enabled=True).values("id", "name", "phone_code")),
             "languages": list(Language.objects.filter(enabled=True).values("id", "code", "full_name")),
             "time_zones": time_zones(),
+            "registration_open": settings.PORTAL_REGISTRATION_OPEN,
             "contact_email": settings.PORTAL_CONTACT_EMAIL,
             "trading_url": settings.PORTAL_TRADING_URL,
             "session_life_time": get_setting("session_life_time"),

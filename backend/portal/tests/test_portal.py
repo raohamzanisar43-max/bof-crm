@@ -44,6 +44,16 @@ class PortalTests(APITestCase):
         super().tearDownClass()
         shutil.rmtree(MEDIA, ignore_errors=True)
 
+    @override_settings(PORTAL_REGISTRATION_OPEN=False)
+    def test_closed_registration_creates_nobody(self):
+        before = Client.objects.count()
+        self.assertFalse(self.client.get(URL + "config/").data["registration_open"])
+        for path in ("auth/register/", "auth/email-code/"):
+            response = self.client.post(URL + path, {"email": "new@example.com", "password": PASSWORD}, format="json")
+            self.assertEqual(response.status_code, 400)
+            self.assertIn("closed", str(response.data))
+        self.assertEqual(Client.objects.count(), before)
+
     def register(self, email="ann@example.com", **extra):
         data = {"first_name": "Ann", "last_name": "Lee", "email": email, "password": PASSWORD, "country": self.country.pk, "phone": "+27 1", "language": Language.objects.get(code="en").pk, **extra}
         return APIClient().post(URL + "auth/register/", data, format="json")
